@@ -1,0 +1,9 @@
+questionnaire_id,questionnaire_title,questionnaire_description,question_id,question_text,question_type,options,required
+q101,Remote Work Policy Survey,Survey to understand employee preferences for remote work policies.,q101_1,How many days per week do you prefer to work remotely?,single_choice,0 days|1-2 days|3-4 days|5 days (fully remote),true
+q101,Remote Work Policy Survey,Survey to understand employee preferences for remote work policies.,q101_2,What is your primary reason for preferring remote work?,single_choice,Better focus|Work-life balance|Reduced commute|Family responsibilities|Other,true
+q101,Remote Work Policy Survey,Survey to understand employee preferences for remote work policies.,q101_3,Do you have a dedicated home office space?,boolean,Yes|No,true
+q101,Remote Work Policy Survey,Survey to understand employee preferences for remote work policies.,q101_4,What equipment or support do you need to work effectively from home?,text,,false
+q102,Food Safety Inspection Checklist,Internal food safety audit form for restaurant inspections.,q102_1,Is the refrigeration equipment maintained at the correct temperature?,boolean,Yes|No,true
+q102,Food Safety Inspection Checklist,Internal food safety audit form for restaurant inspections.,q102_2,Are food handling staff following proper handwashing procedures?,boolean,Yes|No,true
+q102,Food Safety Inspection Checklist,Internal food safety audit form for restaurant inspections.,q102_3,Rate the overall cleanliness of the food preparation area.,rating,1|2|3|4|5,true
+q102,Food Safety Inspection Checklist,Internal food safety audit form for restaurant inspections.,q102_4,List any violations observed during this inspection.,text,,false

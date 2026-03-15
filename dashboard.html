@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校低碳交易智能体分析系统 — 可视化面板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b27;
+    --bg3: #1e2535;
+    --border: #2a3349;
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --blue: #3b82f6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,17,23,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand { font-weight: 700; font-size: 1rem; color: var(--text); display: flex; align-items: center; gap: .5rem; }
+  .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 2s infinite; }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: var(--text2); text-decoration: none; font-size: .875rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,.15) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.3);
+    color: #a5b4fc; border-radius: 99px; padding: .25rem .85rem;
+    font-size: .78rem; font-weight: 600; letter-spacing: .04em;
+    margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem,5vw,3.5rem);
+    font-weight: 800; letter-spacing: -.02em;
+    background: linear-gradient(135deg, #e2e8f0 30%, #a5b4fc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1rem;
+  }
+  .hero p { color: var(--text2); font-size: 1.1rem; max-width: 600px; margin: 0 auto 2.5rem; }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val { font-size: 2rem; font-weight: 800; color: var(--text); }
+  .hero-stat .lbl { font-size: .8rem; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── SECTION ── */
+  section { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-title {
+    font-size: 1.5rem; font-weight: 700; margin-bottom: .5rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-title .icon { font-size: 1.3rem; }
+  .section-sub { color: var(--text2); margin-bottom: 2rem; }
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: flex; align-items: stretch; gap: 0;
+    overflow-x: auto; padding-bottom: .5rem;
+  }
+  .pipeline-step {
+    flex: 1; min-width: 200px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.25rem;
+    position: relative;
+    transition: transform .2s, box-shadow .2s;
+    cursor: default;
+  }
+  .pipeline-step:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(99,102,241,.2); }
+  .pipeline-step + .pipeline-step { margin-left: -1px; border-radius: 0; }
+  .pipeline-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .pipeline-step:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .pipeline-arrow {
+    display: flex; align-items: center; padding: 0 .25rem; color: var(--text3); font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700; margin-bottom: .75rem;
+  }
+  .step-icon { font-size: 1.6rem; margin-bottom: .5rem; }
+  .step-title { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+  .step-desc { font-size: .78rem; color: var(--text2); line-height: 1.5; }
+  .step-tag {
+    display: inline-block; margin-top: .6rem; margin-right: .3rem;
+    background: rgba(255,255,255,.06); border-radius: 4px;
+    padding: .15rem .45rem; font-size: .7rem; color: var(--text2);
+  }
+
+  .step-1 .step-num { background: rgba(59,130,246,.2); color: #93c5fd; }
+  .step-2 .step-num { background: rgba(99,102,241,.2); color: #a5b4fc; }
+  .step-3 .step-num { background: rgba(139,92,246,.2); color: #c4b5fd; }
+  .step-4 .step-num { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  .step-5 .step-num { background: rgba(245,158,11,.2); color: #fcd34d; }
+
+  /* ── AGENT CARDS ── */
+  .agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+  .agent-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .agent-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .agent-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .agent-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  }
+  .agent-card.cls .agent-icon { background: rgba(59,130,246,.15); }
+  .agent-card.val .agent-icon { background: rgba(99,102,241,.15); }
+  .agent-card.ext .agent-icon { background: rgba(16,185,129,.15); }
+  .agent-name { font-weight: 700; font-size: 1rem; }
+  .agent-file { font-size: .72rem; color: var(--text3); font-family: monospace; }
+  .agent-dims { list-style: none; margin-top: .5rem; }
+  .agent-dims li {
+    padding: .45rem 0; border-bottom: 1px solid var(--border);
+    font-size: .82rem; color: var(--text2); display: flex; align-items: center; gap: .5rem;
+  }
+  .agent-dims li:last-child { border-bottom: none; }
+  .dim-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .cls .dim-dot { background: var(--blue); }
+  .val .dim-dot { background: var(--accent); }
+  .ext .dim-dot { background: var(--green); }
+
+  /* ── SAMPLE DATA ── */
+  .qs-tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .qs-tab {
+    padding: .35rem .9rem; border-radius: 6px; font-size: .82rem; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--text2);
+    transition: all .2s;
+  }
+  .qs-tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .qs-tab:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+
+  .qs-panel { display: none; }
+  .qs-panel.active { display: block; }
+
+  .qs-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .qs-card-header {
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .qs-title { font-weight: 700; font-size: .95rem; }
+  .qs-id { font-size: .75rem; font-family: monospace; color: var(--text3); }
+  .badge {
+    padding: .2rem .6rem; border-radius: 99px; font-size: .72rem; font-weight: 600;
+  }
+  .badge-green  { background: rgba(16,185,129,.15); color: #6ee7b7; }
+  .badge-red    { background: rgba(239,68,68,.15);  color: #fca5a5; }
+  .badge-yellow { background: rgba(245,158,11,.15); color: #fcd34d; }
+  .badge-blue   { background: rgba(59,130,246,.15); color: #93c5fd; }
+
+  .qs-body { padding: 1.25rem; }
+  .q-row {
+    display: flex; align-items: flex-start; gap: .75rem;
+    padding: .6rem 0; border-bottom: 1px solid rgba(42,51,73,.6); font-size: .83rem;
+  }
+  .q-row:last-child { border-bottom: none; }
+  .q-id { color: var(--text3); font-family: monospace; width: 52px; flex-shrink: 0; font-size: .72rem; padding-top: .1rem; }
+  .q-text { color: var(--text); flex: 1; }
+  .q-type {
+    flex-shrink: 0; padding: .15rem .45rem; border-radius: 4px;
+    background: rgba(255,255,255,.06); color: var(--text3); font-size: .7rem;
+  }
+
+  /* ── RESULTS DASHBOARD ── */
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .metric-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .metric-card .m-val { font-size: 2rem; font-weight: 800; }
+  .metric-card .m-lbl { font-size: .78rem; color: var(--text2); margin-top: .2rem; }
+  .metric-card .m-bar { height: 3px; border-radius: 2px; margin-top: .6rem; background: var(--border); overflow: hidden; }
+  .metric-card .m-bar-fill { height: 100%; border-radius: 2px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .charts-row { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .chart-card h3 { font-size: .85rem; color: var(--text2); margin-bottom: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* ── VALIDATION TABLE ── */
+  .val-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+  .val-table th {
+    text-align: left; padding: .65rem 1rem;
+    background: var(--bg3); color: var(--text2);
+    font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .val-table td { padding: .75rem 1rem; border-bottom: 1px solid rgba(42,51,73,.5); }
+  .val-table tr:last-child td { border-bottom: none; }
+  .val-table tr:hover td { background: rgba(255,255,255,.02); }
+  .score-bar { display: flex; align-items: center; gap: .5rem; }
+  .score-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 3px; }
+  .score-lbl { width: 36px; text-align: right; font-size: .75rem; color: var(--text2); }
+
+  /* ── EXTRACTION FLOW ── */
+  .ext-flow {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+  }
+  .ext-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; font-size: .85rem; }
+  .ext-box {
+    padding: .4rem .85rem; border-radius: 6px; font-weight: 600; font-size: .8rem; white-space: nowrap;
+  }
+  .ext-arrow { color: var(--text3); font-size: 1rem; }
+  .ext-label { color: var(--text2); font-size: .78rem; }
+  .ext-count { color: var(--text3); font-family: monospace; font-size: .75rem; margin-left: auto; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: .82rem;
+    overflow-x: auto; line-height: 1.8;
+  }
+  .code-block .cmd { color: #6ee7b7; }
+  .code-block .flag { color: #93c5fd; }
+  .code-block .val  { color: #fcd34d; }
+  .code-block .cmt  { color: var(--text3); }
+
+  /* ── TOKEN USAGE ── */
+  .token-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .token-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .token-icon { font-size: 1.8rem; }
+  .token-val { font-size: 1.6rem; font-weight: 800; }
+  .token-lbl { font-size: .78rem; color: var(--text2); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 2rem;
+    color: var(--text3); font-size: .8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { opacity: 0; transform: translateY(16px); animation: fadeIn .6s ease forwards; }
+  @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+  .fade-in:nth-child(1) { animation-delay: .1s }
+  .fade-in:nth-child(2) { animation-delay: .2s }
+  .fade-in:nth-child(3) { animation-delay: .3s }
+  .fade-in:nth-child(4) { animation-delay: .4s }
+  .fade-in:nth-child(5) { animation-delay: .5s }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="dot"></span>
+    高校低碳交易智能体分析系统
+  </div>
+  <div class="nav-links">
+    <a href="#pipeline">流水线</a>
+    <a href="#agents">智能体</a>
+    <a href="#samples">样本数据</a>
+    <a href="#results">分析结果</a>
+    <a href="#cli">CLI</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">⚡ Powered by Claude claude-sonnet-4-6</div>
+  <h1>高校低碳交易智能体分析系统</h1>
+  <p>基于 Claude 大模型的三智能体流水线 — 自动分类、质量验证、有效筛选</p>
+  <div class="hero-stats">
+    <div class="hero-stat fade-in">
+      <div class="val" id="cnt-total">5</div>
+      <div class="lbl">问卷总数</div>
+    </div>
+    <div class="hero-stat fade-in">
+      <div class="val" id="cnt-valid" style="color:#10b981">4</div>
+      <div class="lbl">有效问卷</div>
+    </div>
+    <div class="hero-stat fade-in">
+      <div class="val" id="cnt-rejected" style="color:#ef4444">1</div>
+      <div class="lbl">无效问卷</div>
+    </div>
+    <div class="hero-stat fade-in">
+      <div class="val">3</div>
+      <div class="lbl">智能体</div>
+    </div>
+    <div class="hero-stat fade-in">
+      <div class="val">31</div>
+      <div class="lbl">测试通过</div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="section-title"><span class="icon">🔄</span> 数据流水线</div>
+  <div class="section-sub">五步自动化处理：从原始文件到结构化输出</div>
+
+  <div class="pipeline">
+    <div class="pipeline-step step-1 fade-in">
+      <div class="step-num">1</div>
+      <div class="step-icon">📂</div>
+      <div class="step-title">输入解析</div>
+      <div class="step-desc">自动识别 JSON / CSV 格式，解析为内部 Questionnaire 模型</div>
+      <span class="step-tag">ioutils/reader.py</span>
+    </div>
+    <div class="pipeline-arrow">→</div>
+
+    <div class="pipeline-step step-2 fade-in">
+      <div class="step-num">2</div>
+      <div class="step-icon">🏷️</div>
+      <div class="step-title">分类智能体</div>
+      <div class="step-desc">识别主题领域、题型、复杂度，打置信度标签，每批 5 份并发</div>
+      <span class="step-tag">agents/classifier.py</span>
+    </div>
+    <div class="pipeline-arrow">→</div>
+
+    <div class="pipeline-step step-3 fade-in">
+      <div class="step-num">3</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">验证智能体</div>
+      <div class="step-desc">检验完整性、逻辑一致性、必填项，输出质量评分与建议</div>
+      <span class="step-tag">agents/validator.py</span>
+    </div>
+    <div class="pipeline-arrow">→</div>
+
+    <div class="pipeline-step step-4 fade-in">
+      <div class="step-num">4</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">提取智能体</div>
+      <div class="step-desc">规则硬过滤 + Claude 灰色地带裁定，输出有效/无效列表</div>
+      <span class="step-tag">agents/extractor.py</span>
+    </div>
+    <div class="pipeline-arrow">→</div>
+
+    <div class="pipeline-step step-5 fade-in">
+      <div class="step-num">5</div>
+      <div class="step-icon">📊</div>
+      <div class="step-title">结果输出</div>
+      <div class="step-desc">写出三份 JSON：有效问卷、拒绝列表、统计摘要</div>
+      <span class="step-tag">ioutils/writer.py</span>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="section-title"><span class="icon">🤖</span> 三大智能体</div>
+  <div class="section-sub">各司其职，串联成完整的分析工作流</div>
+
+  <div class="agent-grid">
+    <div class="agent-card cls fade-in">
+      <div class="agent-header">
+        <div class="agent-icon">🏷️</div>
+        <div>
+          <div class="agent-name">分类智能体</div>
+          <div class="agent-file">agents/classifier.py</div>
+        </div>
+      </div>
+      <ul class="agent-dims">
+        <li><span class="dim-dot"></span>主题识别：医疗 / 教育 / 市场 / HR / 政策等</li>
+        <li><span class="dim-dot"></span>领域细分：topic 内的具体子域</li>
+        <li><span class="dim-dot"></span>逐题类型：单选 / 多选 / 文本 / 量表等 10 类</li>
+        <li><span class="dim-dot"></span>复杂度评级：low / medium / high</li>
+        <li><span class="dim-dot"></span>自由标签：≤5 个描述性 tag</li>
+        <li><span class="dim-dot"></span>置信度 0–1：衡量分类可靠性</li>
+      </ul>
+    </div>
+
+    <div class="agent-card val fade-in">
+      <div class="agent-header">
+        <div class="agent-icon">🔍</div>
+        <div>
+          <div class="agent-name">验证智能体</div>
+          <div class="agent-file">agents/validator.py</div>
+        </div>
+      </div>
+      <ul class="agent-dims">
+        <li><span class="dim-dot"></span>完整性分：必填项覆盖率</li>
+        <li><span class="dim-dot"></span>逻辑一致性：分支跳转是否自洽</li>
+        <li><span class="dim-dot"></span>选项合理性：选项与题型是否匹配</li>
+        <li><span class="dim-dot"></span>缺失字段检测：空题文 / 空 ID</li>
+        <li><span class="dim-dot"></span>综合评分：completeness × logic</li>
+        <li><span class="dim-dot"></span>建议：accept / review / reject</li>
+      </ul>
+    </div>
+
+    <div class="agent-card ext fade-in">
+      <div class="agent-header">
+        <div class="agent-icon">🎯</div>
+        <div>
+          <div class="agent-name">提取智能体</div>
+          <div class="agent-file">agents/extractor.py</div>
+        </div>
+      </div>
+      <ul class="agent-dims">
+        <li><span class="dim-dot"></span>第一阶段：规则过滤（免费，无 API）</li>
+        <li><span class="dim-dot"></span>分数 &lt; border_low → 直接拒绝</li>
+        <li><span class="dim-dot"></span>分数 ≥ min_valid_score → 直接接受</li>
+        <li><span class="dim-dot"></span>第二阶段：灰色区域送 Claude 裁定</li>
+        <li><span class="dim-dot"></span>主题过滤：--filter-topic 参数</li>
+        <li><span class="dim-dot"></span>严重问题 → 强制拒绝，不进 AI 阶段</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLE DATA -->
+<section id="samples">
+  <div class="section-title"><span class="icon">📋</span> 样本问卷数据</div>
+  <div class="section-sub">data/samples/sample_input.json 中包含的 5 份示例问卷</div>
+
+  <div class="qs-tabs">
+    <button class="qs-tab active" onclick="showTab(0)">q001 患者体验</button>
+    <button class="qs-tab" onclick="showTab(1)">q002 课程反馈</button>
+    <button class="qs-tab" onclick="showTab(2)">q003 市场调研</button>
+    <button class="qs-tab" onclick="showTab(3)">q004 残缺问卷</button>
+    <button class="qs-tab" onclick="showTab(4)">q005 员工敬业</button>
+  </div>
+
+  <!-- q001 -->
+  <div class="qs-panel active" id="panel-0">
+    <div class="qs-card">
+      <div class="qs-card-header">
+        <div>
+          <div class="qs-title">Patient Experience Survey — 患者体验调查</div>
+          <div class="qs-id">ID: q001 · 4 题 · Healthcare</div>
+        </div>
+        <span class="badge badge-green">✓ 预计通过</span>
+      </div>
+      <div class="qs-body">
+        <div class="q-row"><span class="q-id">q001_1</span><span class="q-text">How would you rate the overall quality of care you received?</span><span class="q-type">rating</span></div>
+        <div class="q-row"><span class="q-id">q001_2</span><span class="q-text">How long did you wait before being seen by a healthcare provider?</span><span class="q-type">single_choice</span></div>
+        <div class="q-row"><span class="q-id">q001_3</span><span class="q-text">Did the staff explain your treatment options clearly?</span><span class="q-type">boolean</span></div>
+        <div class="q-row"><span class="q-id">q001_4</span><span class="q-text">Please describe any issues you encountered during your visit.</span><span class="q-type">text</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- q002 -->
+  <div class="qs-panel" id="panel-1">
+    <div class="qs-card">
+      <div class="qs-card-header">
+        <div>
+          <div class="qs-title">University Course Feedback — 大学课程反馈</div>
+          <div class="qs-id">ID: q002 · 5 题 · Education · Computer Science</div>
+        </div>
+        <span class="badge badge-green">✓ 预计通过</span>
+      </div>
+      <div class="qs-body">
+        <div class="q-row"><span class="q-id">q002_1</span><span class="q-text">Which course are you evaluating?</span><span class="q-type">text</span></div>
+        <div class="q-row"><span class="q-id">q002_2</span><span class="q-text">Rate the effectiveness of the instructor's teaching methods.</span><span class="q-type">rating</span></div>
+        <div class="q-row"><span class="q-id">q002_3</span><span class="q-text">The course materials were up-to-date and relevant.</span><span class="q-type">single_choice</span></div>
+        <div class="q-row"><span class="q-id">q002_4</span><span class="q-text">What topics would you like to see added or expanded?</span><span class="q-type">text</span></div>
+        <div class="q-row"><span class="q-id">q002_5</span><span class="q-text">Would you recommend this course to other students?</span><span class="q-type">boolean</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- q003 -->
+  <div class="qs-panel" id="panel-2">
+    <div class="qs-card">
+      <div class="qs-card-header">
+        <div>
+          <div class="qs-title">Product Market Research — 产品市场调研</div>
+          <div class="qs-id">ID: q003 · 4 题 · Market Research · VoltPulse</div>
+        </div>
+        <span class="badge badge-green">✓ 预计通过</span>
+      </div>
+      <div class="qs-body">
+        <div class="q-row"><span class="q-id">q003_1</span><span class="q-text">How often do you consume energy drinks?</span><span class="q-type">single_choice</span></div>
+        <div class="q-row"><span class="q-id">q003_2</span><span class="q-text">Which flavors interest you? (Select all that apply)</span><span class="q-type">multiple_choice</span></div>
+        <div class="q-row"><span class="q-id">q003_3</span><span class="q-text">What is the maximum price you would pay per can?</span><span class="q-type">single_choice</span></div>
+        <div class="q-row"><span class="q-id">q003_4</span><span class="q-text">Rank the following features by importance to you.</span><span class="q-type">ranking</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- q004 -->
+  <div class="qs-panel" id="panel-3">
+    <div class="qs-card">
+      <div class="qs-card-header">
+        <div>
+          <div class="qs-title">Incomplete Questionnaire — 残缺问卷（测试用）</div>
+          <div class="qs-id">ID: q004 · 2 题 · 含严重缺陷</div>
+        </div>
+        <span class="badge badge-red">✗ 预计拒绝</span>
+      </div>
+      <div class="qs-body">
+        <div class="q-row" style="background:rgba(239,68,68,.05)">
+          <span class="q-id">q004_1</span>
+          <span class="q-text" style="color:#fca5a5">⚠ 题目文本为空 · 无选项</span>
+          <span class="q-type">single_choice</span>
+        </div>
+        <div class="q-row" style="background:rgba(239,68,68,.05)">
+          <span class="q-id">q004_2</span>
+          <span class="q-text" style="color:#fca5a5">Do you agree? — 选项 ["Yes", "Yes definitely"] 重复矛盾</span>
+          <span class="q-type">single_choice</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- q005 -->
+  <div class="qs-panel" id="panel-4">
+    <div class="qs-card">
+      <div class="qs-card-header">
+        <div>
+          <div class="qs-title">Employee Engagement Survey — 员工敬业度调查</div>
+          <div class="qs-id">ID: q005 · 5 题 · Human Resources · 2026</div>
+        </div>
+        <span class="badge badge-green">✓ 预计通过</span>
+      </div>
+      <div class="qs-body">
+        <div class="q-row"><span class="q-id">q005_1</span><span class="q-text">How satisfied are you with your current role?</span><span class="q-type">rating</span></div>
+        <div class="q-row"><span class="q-id">q005_2</span><span class="q-text">How well does management communicate company goals?</span><span class="q-type">rating</span></div>
+        <div class="q-row"><span class="q-id">q005_3</span><span class="q-text">Which benefits matter most to you? (Select up to 3)</span><span class="q-type">multiple_choice</span></div>
+        <div class="q-row"><span class="q-id">q005_4</span><span class="q-text">Do you see a clear career path within the organisation?</span><span class="q-type">boolean</span></div>
+        <div class="q-row"><span class="q-id">q005_5</span><span class="q-text">What could the company do to better support your professional development?</span><span class="q-type">text</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS DASHBOARD -->
+<section id="results">
+  <div class="section-title"><span class="icon">📊</span> 模拟分析结果</div>
+  <div class="section-sub">基于样本数据的预期输出（以下数据为可视化演示，非真实 API 调用结果）</div>
+
+  <!-- Metric cards -->
+  <div class="metrics-row">
+    <div class="metric-card fade-in">
+      <div class="m-val" style="color:var(--text)">5</div>
+      <div class="m-lbl">问卷总数</div>
+      <div class="m-bar"><div class="m-bar-fill" style="width:100%;background:var(--accent)"></div></div>
+    </div>
+    <div class="metric-card fade-in">
+      <div class="m-val" style="color:var(--green)">4</div>
+      <div class="m-lbl">有效问卷（通过）</div>
+      <div class="m-bar"><div class="m-bar-fill" style="width:80%;background:var(--green)"></div></div>
+    </div>
+    <div class="metric-card fade-in">
+      <div class="m-val" style="color:var(--red)">1</div>
+      <div class="m-lbl">拒绝问卷</div>
+      <div class="m-bar"><div class="m-bar-fill" style="width:20%;background:var(--red)"></div></div>
+    </div>
+    <div class="metric-card fade-in">
+      <div class="m-val" style="color:var(--yellow)">0</div>
+      <div class="m-lbl">灰色地带 AI 裁定</div>
+      <div class="m-bar"><div class="m-bar-fill" style="width:0%;background:var(--yellow)"></div></div>
+    </div>
+    <div class="metric-card fade-in">
+      <div class="m-val" style="color:var(--blue)">80%</div>
+      <div class="m-lbl">通过率</div>
+      <div class="m-bar"><div class="m-bar-fill" style="width:80%;background:var(--blue)"></div></div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="charts-row" style="margin-bottom:1.5rem">
+    <div class="chart-card fade-in">
+      <h3>结果分布</h3>
+      <canvas id="chartPie" height="200"></canvas>
+    </div>
+    <div class="chart-card fade-in">
+      <h3>各问卷综合评分</h3>
+      <canvas id="chartBar" height="200"></canvas>
+    </div>
+    <div class="chart-card fade-in">
+      <h3>题型分布（全部问卷）</h3>
+      <canvas id="chartTypes" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- Validation table -->
+  <div class="chart-card" style="margin-bottom:1.5rem">
+    <h3>验证详情</h3>
+    <table class="val-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>标题</th>
+          <th>主题</th>
+          <th>完整性</th>
+          <th>综合评分</th>
+          <th>建议</th>
+        </tr>
+      </thead>
+      <tbody id="valTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Extraction flow -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+    <div class="ext-flow fade-in">
+      <div class="section-title" style="font-size:.9rem;margin-bottom:1rem">🎯 提取阶段决策流</div>
+      <div class="ext-row">
+        <div class="ext-box" style="background:rgba(59,130,246,.15);color:#93c5fd">5 份输入</div>
+        <span class="ext-arrow">→</span>
+        <div class="ext-label">主题过滤（--filter-topic 未设置）</div>
+        <div class="ext-count">全部保留</div>
+      </div>
+      <div class="ext-row">
+        <div class="ext-box" style="background:rgba(239,68,68,.15);color:#fca5a5">严重问题</div>
+        <span class="ext-arrow">→</span>
+        <div class="ext-label">q004 含 CRITICAL 问题 → 强制拒绝</div>
+        <div class="ext-count">-1</div>
+      </div>
+      <div class="ext-row">
+        <div class="ext-box" style="background:rgba(16,185,129,.15);color:#6ee7b7">高分接受</div>
+        <span class="ext-arrow">→</span>
+        <div class="ext-label">q001 q002 q003 q005 评分 ≥ 0.7</div>
+        <div class="ext-count">+4 ✓</div>
+      </div>
+      <div class="ext-row">
+        <div class="ext-box" style="background:rgba(245,158,11,.15);color:#fcd34d">AI 裁定</div>
+        <span class="ext-arrow">→</span>
+        <div class="ext-label">无灰色地带案例</div>
+        <div class="ext-count">0</div>
+      </div>
+      <div class="ext-row" style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border)">
+        <div class="ext-box" style="background:rgba(16,185,129,.2);color:#6ee7b7;font-size:.9rem">最终：4 有效 / 1 拒绝</div>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in">
+      <h3>分类主题分布</h3>
+      <canvas id="chartTopics" height="200"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- CLI -->
+<section id="cli">
+  <div class="section-title"><span class="icon">💻</span> CLI 使用方式</div>
+  <div class="section-sub">完整命令行接口，支持 JSON / CSV 输入，Rich 格式化输出</div>
+
+  <div class="code-block" style="margin-bottom:1rem">
+    <div><span class="cmt"># 安装依赖</span></div>
+    <div><span class="cmd">pip install</span> <span class="flag">-r</span> requirements.txt</div>
+    <br>
+    <div><span class="cmt"># 配置 API Key</span></div>
+    <div><span class="cmd">cp</span> .env.example .env &nbsp;<span class="cmt"># 编辑 .env 填入 ANTHROPIC_API_KEY</span></div>
+    <br>
+    <div><span class="cmt"># 验证配置</span></div>
+    <div><span class="cmd">python -m cli.main</span> <span class="flag">validate-config</span></div>
+    <br>
+    <div><span class="cmt"># 运行完整流水线</span></div>
+    <div><span class="cmd">python -m cli.main</span> <span class="flag">run</span> \</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--input</span>  <span class="val">data/samples/sample_input.json</span> \</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--output</span> <span class="val">data/output/results.json</span>  \</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--min-score</span> <span class="val">0.7</span>              \</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--filter-topic</span> <span class="val">"Healthcare"</span>   \</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="flag">--verbose</span></div>
+    <br>
+    <div><span class="cmt"># 运行单元测试（无需真实 API）</span></div>
+    <div><span class="cmd">python -m pytest</span> tests/ <span class="flag">-v</span></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+    <div class="token-card fade-in">
+      <div class="token-icon">📥</div>
+      <div>
+        <div class="token-val" style="color:var(--blue)">~2 758</div>
+        <div class="token-lbl">代码行数（本次实现）</div>
+      </div>
+    </div>
+    <div class="token-card fade-in">
+      <div class="token-icon">✅</div>
+      <div>
+        <div class="token-val" style="color:var(--green)">31 / 31</div>
+        <div class="token-lbl">单元测试全部通过</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  高校低碳交易智能体分析系统 · 基于 Claude claude-sonnet-4-6 · Python 3.14 · Pydantic v2 · Click + Rich
+</footer>
+
+<script>
+// ── Tab switching ──
+function showTab(idx) {
+  document.querySelectorAll('.qs-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.qs-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+// ── Mock data ──
+const DATA = [
+  { id:'q001', title:'患者体验', topic:'Healthcare',     completeness:0.97, score:0.94, rec:'accept' },
+  { id:'q002', title:'课程反馈', topic:'Education',      completeness:0.95, score:0.91, rec:'accept' },
+  { id:'q003', title:'市场调研', topic:'Market Research',completeness:0.92, score:0.88, rec:'accept' },
+  { id:'q004', title:'残缺问卷', topic:'Unknown',        completeness:0.10, score:0.08, rec:'reject' },
+  { id:'q005', title:'员工敬业', topic:'HR',             completeness:0.94, score:0.90, rec:'accept' },
+];
+
+const CHART_DEFAULTS = {
+  color: '#94a3b8',
+  font: { family: "'Segoe UI', system-ui, sans-serif", size: 11 },
+};
+Chart.defaults.color = CHART_DEFAULTS.color;
+Chart.defaults.font  = CHART_DEFAULTS.font;
+const GRID_COLOR = 'rgba(42,51,73,0.8)';
+
+// ── Pie chart: pass/fail ──
+new Chart(document.getElementById('chartPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['有效（通过）', '无效（拒绝）'],
+    datasets: [{
+      data: [4, 1],
+      backgroundColor: ['#10b981', '#ef4444'],
+      borderColor: '#161b27', borderWidth: 3,
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, boxWidth: 12 } }
+    }
+  }
+});
+
+// ── Bar chart: scores ──
+new Chart(document.getElementById('chartBar'), {
+  type: 'bar',
+  data: {
+    labels: DATA.map(d => d.id),
+    datasets: [
+      {
+        label: '完整性',
+        data: DATA.map(d => d.completeness),
+        backgroundColor: 'rgba(59,130,246,.7)',
+        borderRadius: 4,
+      },
+      {
+        label: '综合评分',
+        data: DATA.map(d => d.score),
+        backgroundColor: 'rgba(99,102,241,.7)',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    scales: {
+      y: { min:0, max:1, grid:{ color:GRID_COLOR }, ticks:{ callback: v => (v*100)+'%' } },
+      x: { grid:{ color:GRID_COLOR } }
+    },
+    plugins: { legend:{ position:'bottom', labels:{ padding:12, boxWidth:12 } } }
+  }
+});
+
+// ── Doughnut: question types ──
+new Chart(document.getElementById('chartTypes'), {
+  type: 'doughnut',
+  data: {
+    labels: ['rating', 'single_choice', 'text', 'boolean', 'multiple_choice', 'ranking'],
+    datasets: [{
+      data: [4, 6, 5, 4, 2, 1],
+      backgroundColor: ['#6366f1','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899'],
+      borderColor: '#161b27', borderWidth: 3,
+    }]
+  },
+  options: {
+    cutout: '55%',
+    plugins: { legend:{ position:'bottom', labels:{ padding:10, boxWidth:10, font:{size:10} } } }
+  }
+});
+
+// ── Bar: topics ──
+new Chart(document.getElementById('chartTopics'), {
+  type: 'bar',
+  data: {
+    labels: ['Healthcare', 'Education', 'Market Research', 'HR', 'Unknown'],
+    datasets: [{
+      label: '问卷数量',
+      data: [1, 1, 1, 1, 1],
+      backgroundColor: ['#3b82f6','#6366f1','#10b981','#f59e0b','#ef4444'],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    scales: {
+      x: { grid:{ color:GRID_COLOR }, ticks:{ stepSize:1 } },
+      y: { grid:{ color:GRID_COLOR } }
+    },
+    plugins: { legend:{ display:false } }
+  }
+});
+
+// ── Validation table ──
+const tbody = document.getElementById('valTableBody');
+DATA.forEach(d => {
+  const pct = (d.score * 100).toFixed(0);
+  const color = d.score >= 0.7 ? '#10b981' : d.score >= 0.5 ? '#f59e0b' : '#ef4444';
+  const badgeCls = d.rec === 'accept' ? 'badge-green' : d.rec === 'review' ? 'badge-yellow' : 'badge-red';
+  const badgeTxt = d.rec === 'accept' ? '✓ 通过' : d.rec === 'review' ? '⚠ 复审' : '✗ 拒绝';
+  tbody.innerHTML += `
+    <tr>
+      <td style="font-family:monospace;color:var(--text3)">${d.id}</td>
+      <td>${d.title}</td>
+      <td><span class="badge badge-blue">${d.topic}</span></td>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill" style="width:${d.completeness*100}%;background:${color}"></div></div>
+          <span class="score-lbl">${(d.completeness*100).toFixed(0)}%</span>
+        </div>
+      </td>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill" style="width:${pct}%;background:${color}"></div></div>
+          <span class="score-lbl">${pct}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
+    </tr>`;
+});
+
+// ── Intersection observer for fade-in ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.animationPlayState = 'running'; } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>

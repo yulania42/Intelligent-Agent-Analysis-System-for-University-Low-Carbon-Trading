@@ -1,0 +1,184 @@
+{
+  "questionnaires": [
+    {
+      "id": "q001",
+      "title": "Patient Experience Survey",
+      "description": "Measures patient satisfaction and quality of care at outpatient clinics.",
+      "questions": [
+        {
+          "id": "q001_1",
+          "text": "How would you rate the overall quality of care you received?",
+          "type": "rating",
+          "options": ["1","2","3","4","5"],
+          "required": true
+        },
+        {
+          "id": "q001_2",
+          "text": "How long did you wait before being seen by a healthcare provider?",
+          "type": "single_choice",
+          "options": ["Less than 15 minutes", "15-30 minutes", "30-60 minutes", "More than 60 minutes"],
+          "required": true
+        },
+        {
+          "id": "q001_3",
+          "text": "Did the staff explain your treatment options clearly?",
+          "type": "boolean",
+          "options": ["Yes", "No"],
+          "required": true
+        },
+        {
+          "id": "q001_4",
+          "text": "Please describe any issues you encountered during your visit.",
+          "type": "text",
+          "options": [],
+          "required": false
+        }
+      ],
+      "metadata": {"source": "clinic_portal", "version": "2.1"}
+    },
+    {
+      "id": "q002",
+      "title": "University Course Feedback",
+      "description": "End-of-semester evaluation for undergraduate courses.",
+      "questions": [
+        {
+          "id": "q002_1",
+          "text": "Which course are you evaluating?",
+          "type": "text",
+          "options": [],
+          "required": true
+        },
+        {
+          "id": "q002_2",
+          "text": "Rate the effectiveness of the instructor's teaching methods.",
+          "type": "rating",
+          "options": ["1","2","3","4","5"],
+          "required": true
+        },
+        {
+          "id": "q002_3",
+          "text": "The course materials were up-to-date and relevant.",
+          "type": "single_choice",
+          "options": ["Strongly Agree", "Agree", "Neutral", "Disagree", "Strongly Disagree"],
+          "required": true
+        },
+        {
+          "id": "q002_4",
+          "text": "What topics would you like to see added or expanded?",
+          "type": "text",
+          "options": [],
+          "required": false
+        },
+        {
+          "id": "q002_5",
+          "text": "Would you recommend this course to other students?",
+          "type": "boolean",
+          "options": ["Yes", "No"],
+          "required": true
+        }
+      ],
+      "metadata": {"department": "Computer Science", "semester": "Spring 2026"}
+    },
+    {
+      "id": "q003",
+      "title": "Product Market Research",
+      "description": "Consumer preferences for a new energy drink line.",
+      "questions": [
+        {
+          "id": "q003_1",
+          "text": "How often do you consume energy drinks?",
+          "type": "single_choice",
+          "options": ["Daily", "Several times a week", "Once a week", "Rarely", "Never"],
+          "required": true
+        },
+        {
+          "id": "q003_2",
+          "text": "Which flavors interest you? (Select all that apply)",
+          "type": "multiple_choice",
+          "options": ["Citrus", "Berry", "Tropical", "Mint", "Unflavored"],
+          "required": true
+        },
+        {
+          "id": "q003_3",
+          "text": "What is the maximum price you would pay per can?",
+          "type": "single_choice",
+          "options": ["Under $2", "$2-$3", "$3-$4", "Over $4"],
+          "required": true
+        },
+        {
+          "id": "q003_4",
+          "text": "Rank the following features by importance to you.",
+          "type": "ranking",
+          "options": ["Low sugar", "Natural ingredients", "High caffeine", "Affordability", "Brand reputation"],
+          "required": true
+        }
+      ],
+      "metadata": {"brand": "VoltPulse", "study_type": "concept_test"}
+    },
+    {
+      "id": "q004",
+      "title": "Incomplete Questionnaire — Missing Fields",
+      "description": "",
+      "questions": [
+        {
+          "id": "q004_1",
+          "text": "",
+          "type": "single_choice",
+          "options": [],
+          "required": true
+        },
+        {
+          "id": "q004_2",
+          "text": "Do you agree?",
+          "type": "single_choice",
+          "options": ["Yes", "Yes definitely"],
+          "required": true
+        }
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "q005",
+      "title": "Employee Engagement Survey",
+      "description": "Annual internal survey measuring employee satisfaction and engagement.",
+      "questions": [
+        {
+          "id": "q005_1",
+          "text": "How satisfied are you with your current role?",
+          "type": "rating",
+          "options": ["1","2","3","4","5"],
+          "required": true
+        },
+        {
+          "id": "q005_2",
+          "text": "How well does management communicate company goals?",
+          "type": "rating",
+          "options": ["1","2","3","4","5"],
+          "required": true
+        },
+        {
+          "id": "q005_3",
+          "text": "Which benefits matter most to you? (Select up to 3)",
+          "type": "multiple_choice",
+          "options": ["Health insurance", "Remote work", "Training budget", "Stock options", "Flexible hours"],
+          "required": true
+        },
+        {
+          "id": "q005_4",
+          "text": "Do you see a clear career path within the organisation?",
+          "type": "boolean",
+          "options": ["Yes", "No"],
+          "required": true
+        },
+        {
+          "id": "q005_5",
+          "text": "What could the company do to better support your professional development?",
+          "type": "text",
+          "options": [],
+          "required": false
+        }
+      ],
+      "metadata": {"department": "All", "year": 2026}
+    }
+  ]
+}
